@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS blog_post (
     content TEXT NOT NULL,
     date_text VARCHAR(50),
     tags_json TEXT,
+    updated TIMESTAMP NOT NULL DEFAULT NOW(),
     created_at TIMESTAMP NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMP NOT NULL DEFAULT NOW()
 );

@@ -13,6 +13,7 @@ public class BlogPost extends BaseEntity<BlogPostId> {
     private String content;
     private String tagsJson;
     private String contentHash;
+    private Instant updated;
     private final Instant createdAt;
     private final Instant updatedAt;
 
@@ -24,6 +25,7 @@ public class BlogPost extends BaseEntity<BlogPostId> {
         content = builder.content;
         tagsJson = builder.tagsJson;
         contentHash = builder.contentHash;
+        updated = builder.updated;
         createdAt = builder.createdAt;
         updatedAt = builder.updatedAt;
     }
@@ -36,6 +38,7 @@ public class BlogPost extends BaseEntity<BlogPostId> {
         private String content;
         private String tagsJson;
         private String contentHash;
+        private Instant updated;
         private final Instant createdAt;
         private final Instant updatedAt;
 
@@ -83,6 +86,11 @@ public class BlogPost extends BaseEntity<BlogPostId> {
             return this;
         }
 
+        public Builder updated(Instant val) {
+            updated = val;
+            return this;
+        }
+
         public BlogPost build() {
             return new BlogPost(this);
         }
@@ -97,6 +105,7 @@ public class BlogPost extends BaseEntity<BlogPostId> {
                 ", content='" + content + '\'' +
                 ", tagsJson='" + tagsJson + '\'' +
                 ", contentHash='" + contentHash + '\'' +
+                ", updated=" + updated +
                 ", createdAt=" + createdAt +
                 ", updatedAt=" + updatedAt +
                 '}';

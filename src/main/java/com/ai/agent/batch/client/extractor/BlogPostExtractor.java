@@ -16,6 +16,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 @Slf4j
@@ -38,6 +40,7 @@ public class BlogPostExtractor {
         String title = extractTitle(doc);
         String description = extractDescription(doc);
         String content = extractContent(doc);
+        Instant updated = extractUpdated(doc);
         List<String> tags = extractTags(doc);
 
         Instant now = Instant.now();
@@ -50,6 +53,7 @@ public class BlogPostExtractor {
                 .content(content)
                 .tagsJson(toJson(tags))
                 .contentHash(sha256(content))
+                .updated(updated)
                 .build();
     }
 
@@ -124,6 +128,24 @@ public class BlogPostExtractor {
         }
 
         return new ArrayList<>(result);
+    }
+
+    private Instant extractUpdated(Document doc) {
+        if (doc == null) {
+            return null;
+        }
+        Element meta = doc.selectFirst("meta[name=updated]");
+        if (meta == null) {
+            return null;
+        }
+        String content = meta.attr("content");
+        if (content.isBlank()) {
+            return null;
+        }
+        content = content.trim();
+        DateTimeFormatter formatter =
+                DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss Z", Locale.ENGLISH);
+        return OffsetDateTime.parse(content, formatter).toInstant();
     }
 
     private String toJson(List<String> values) {
