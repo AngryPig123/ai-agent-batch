@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: ai-agent-batch
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/appdb
+    username: appuser
+    password: apppass
+    driver-class-name: org.postgresql.Driver
+
+  batch:
+    jdbc:
+      initialize-schema: always
+    job:
+      enabled: false
+
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
+
+blog:
+  sitemap-url: https://angrypig123.github.io/my-sitemap.xml

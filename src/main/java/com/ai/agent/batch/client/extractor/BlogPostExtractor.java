@@ -1,0 +1,207 @@
+package com.ai.agent.batch.client.extractor;
+
+import com.ai.agent.batch.domain.entity.BlogPost;
+import com.ai.agent.batch.domain.valueobject.BlogPostId;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
+import org.jsoup.select.Elements;
+import org.springframework.stereotype.Component;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.time.Instant;
+import java.util.*;
+
+@Slf4j
+@Component
+@RequiredArgsConstructor
+public class BlogPostExtractor {
+
+    private final ObjectMapper objectMapper;
+
+    public BlogPost extract(String url) throws IOException {
+        Document doc = Jsoup.connect(url)
+                .userAgent("Mozilla/5.0")
+                .timeout(10000)
+                .get();
+
+        return extract(doc, url);
+    }
+
+    private BlogPost extract(Document doc, String sourcePath) {
+        String title = extractTitle(doc);
+        String description = extractDescription(doc);
+        String content = extractContent(doc);
+        List<String> tags = extractTags(doc);
+
+        Instant now = Instant.now();
+
+        return BlogPost.Builder.builder(now, now)
+                .id(new BlogPostId(UUID.randomUUID()))
+                .title(title)
+                .description(description)
+                .sourcePath(sourcePath)
+                .content(content)
+                .tagsJson(toJson(tags))
+                .contentHash(sha256(content))
+                .build();
+    }
+
+    private String extractTitle(Document doc) {
+        return firstNonBlank(
+                attrOrNull(doc.selectFirst("meta[property=og:title]"), "content"),
+                attrOrNull(doc.selectFirst("meta[name=twitter:title]"), "content"),
+                textOrNull(doc.selectFirst("article h1")),
+                textOrNull(doc.selectFirst("main h1")),
+                textOrNull(doc.selectFirst("h1")),
+                normalize(doc.title())
+        );
+    }
+
+    private String extractDescription(Document doc) {
+        String metaDescription = firstNonBlank(
+                attrOrNull(doc.selectFirst("meta[name=description]"), "content"),
+                attrOrNull(doc.selectFirst("meta[property=og:description]"), "content"),
+                attrOrNull(doc.selectFirst("meta[name=twitter:description]"), "content")
+        );
+
+        if (metaDescription != null && !metaDescription.isBlank()) {
+            return metaDescription;
+        }
+
+        String content = extractContent(doc);
+        if (content.isBlank()) {
+            return null;
+        }
+
+        return summarize(content, 200);
+    }
+
+    private String extractContent(Document doc) {
+        Element contentRoot = firstNonNull(
+                doc.selectFirst("article .post-content"),
+                doc.selectFirst("article"),
+                doc.selectFirst("main"),
+                doc.body()
+        );
+
+        if (contentRoot == null) {
+            return "";
+        }
+
+        // 불필요한 영역 제거
+        contentRoot.select("script, style, nav, footer, .toc, .sidebar, .post-tail-wrapper").remove();
+
+        return normalize(contentRoot.text());
+    }
+
+    private List<String> extractTags(Document doc) {
+        Set<String> result = new LinkedHashSet<>();
+
+        Elements candidates = doc.select("a[href*='/tags/'], a[href*='tags']");
+        for (Element a : candidates) {
+            String text = normalize(a.text());
+            if (!text.isBlank()) {
+                result.add(text);
+            }
+        }
+
+        if (result.isEmpty()) {
+            Elements links = doc.select("article a, main a");
+            for (Element a : links) {
+                String href = a.attr("href");
+                String text = normalize(a.text());
+                if (!text.isBlank() && !href.isBlank() && href.contains("/tags/")) {
+                    result.add(text);
+                }
+            }
+        }
+
+        return new ArrayList<>(result);
+    }
+
+    private String toJson(List<String> values) {
+        try {
+            return objectMapper.writeValueAsString(values);
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("리스트를 JSON으로 변환하는 데 실패했습니다.", e);
+        }
+    }
+
+    private String sha256(String value) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] hash = digest.digest(
+                    (value == null ? "" : value).getBytes(StandardCharsets.UTF_8)
+            );
+
+            StringBuilder sb = new StringBuilder();
+            for (byte b : hash) {
+                sb.append(String.format("%02x", b));
+            }
+            return sb.toString();
+        } catch (Exception e) {
+            throw new IllegalStateException("contentHash 생성에 실패했습니다.", e);
+        }
+    }
+
+    private String summarize(String text, int maxLength) {
+        String normalized = normalize(text);
+        if (normalized.isBlank()) {
+            return null;
+        }
+
+        if (normalized.length() <= maxLength) {
+            return normalized;
+        }
+
+        return normalized.substring(0, maxLength).trim() + "...";
+    }
+
+    private String textOrNull(Element el) {
+        return el == null ? null : normalize(el.text());
+    }
+
+    private String attrOrNull(Element el, String attr) {
+        if (el == null) {
+            return null;
+        }
+        String value = normalize(el.attr(attr));
+        return value.isBlank() ? null : value;
+    }
+
+    @SafeVarargs
+    private <T> T firstNonNull(T... values) {
+        if (values == null) {
+            return null;
+        }
+        for (T value : values) {
+            if (value != null) {
+                return value;
+            }
+        }
+        return null;
+    }
+
+    private String firstNonBlank(String... values) {
+        if (values == null) {
+            return null;
+        }
+        for (String value : values) {
+            if (value != null && !value.isBlank()) {
+                return value.trim();
+            }
+        }
+        return null;
+    }
+
+    private String normalize(String s) {
+        return s == null ? "" : s.replace('\u00A0', ' ').trim().replaceAll("\\s+", " ");
+    }
+}
