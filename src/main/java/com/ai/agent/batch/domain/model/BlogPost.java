@@ -1,11 +1,10 @@
-package com.ai.agent.batch.domain.entity;
+package com.ai.agent.batch.domain.model;
 
-import com.ai.agent.batch.domain.common.entity.BaseEntity;
-import com.ai.agent.batch.domain.valueobject.BlogPostId;
+import com.ai.agent.batch.common.domain.model.AggregateRoot;
 
 import java.time.Instant;
 
-public class BlogPost extends BaseEntity<BlogPostId> {
+public class BlogPost extends AggregateRoot<BlogPostId> {
 
     private String title;
     private String description;
@@ -28,6 +27,42 @@ public class BlogPost extends BaseEntity<BlogPostId> {
         updated = builder.updated;
         createdAt = builder.createdAt;
         updatedAt = builder.updatedAt;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public String getSourcePath() {
+        return sourcePath;
+    }
+
+    public String getContent() {
+        return content;
+    }
+
+    public String getTagsJson() {
+        return tagsJson;
+    }
+
+    public String getContentHash() {
+        return contentHash;
+    }
+
+    public Instant getUpdated() {
+        return updated;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
     }
 
     public static final class Builder {

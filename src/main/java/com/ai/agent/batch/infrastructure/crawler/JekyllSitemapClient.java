@@ -1,5 +1,6 @@
-package com.ai.agent.batch.client.http;
+package com.ai.agent.batch.infrastructure.crawler;
 
+import com.ai.agent.batch.domain.exception.BlogPostBatchDomainException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -19,25 +20,28 @@ import java.util.List;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class SitemapLocParser {
+public class JekyllSitemapClient {
 
     @Value("${blog.sitemap-url}")
     private String BLOG_SITEMAP_URL;
 
     private static final String SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9";
-
     private final ResourceLoader resourceLoader;
 
-    public List<String> extractLocs() throws Exception {
+    public List<String> extractLocs() {
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
         factory.setNamespaceAware(true);
 
-        DocumentBuilder builder = factory.newDocumentBuilder();
         Document document;
 
         try (InputStream inputStream = openInputStream(BLOG_SITEMAP_URL)) {
+            DocumentBuilder builder = factory.newDocumentBuilder();
             document = builder.parse(inputStream);
+        } catch (Exception e) {
+            log.error("블로그 사이트맵 URL을 다시 확인해 주세요. = {}", BLOG_SITEMAP_URL);
+            throw new BlogPostBatchDomainException("블로그 사이트맵 URL을 다시 확인해 주세요.");
         }
+
 
         NodeList locNodes = document.getElementsByTagNameNS(SITEMAP_NS, "loc");
 
@@ -67,7 +71,7 @@ public class SitemapLocParser {
         }
 
         return resource.getInputStream();
-        
+
     }
 
 }

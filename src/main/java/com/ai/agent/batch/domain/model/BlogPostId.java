@@ -1,6 +1,6 @@
-package com.ai.agent.batch.domain.valueobject;
+package com.ai.agent.batch.domain.model;
 
-import com.ai.agent.batch.domain.common.valueobject.BaseId;
+import com.ai.agent.batch.common.domain.model.BaseId;
 
 import java.util.UUID;
 

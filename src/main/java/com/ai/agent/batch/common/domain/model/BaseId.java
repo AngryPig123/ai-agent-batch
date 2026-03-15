@@ -1,4 +1,4 @@
-package com.ai.agent.batch.domain.common.valueobject;
+package com.ai.agent.batch.common.domain.model;
 
 import java.util.Objects;
 

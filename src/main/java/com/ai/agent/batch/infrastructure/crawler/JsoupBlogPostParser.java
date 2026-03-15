@@ -1,7 +1,9 @@
-package com.ai.agent.batch.client.extractor;
+package com.ai.agent.batch.infrastructure.crawler;
 
-import com.ai.agent.batch.domain.entity.BlogPost;
-import com.ai.agent.batch.domain.valueobject.BlogPostId;
+import com.ai.agent.batch.domain.exception.BlogPostBatchDomainException;
+import com.ai.agent.batch.domain.model.BlogPost;
+import com.ai.agent.batch.domain.model.BlogPostId;
+import com.ai.agent.batch.application.port.out.ParserService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -21,19 +23,33 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 @Slf4j
-@Component
 @RequiredArgsConstructor
-public class BlogPostExtractor {
+@Component("jsoupBlogPostParser")
+public class JsoupBlogPostParser implements ParserService<BlogPost> {
 
     private final ObjectMapper objectMapper;
+    private final JekyllSitemapClient jekyllSitemapClient;
 
-    public BlogPost extract(String url) throws IOException {
-        Document doc = Jsoup.connect(url)
-                .userAgent("Mozilla/5.0")
-                .timeout(10000)
-                .get();
+    public List<BlogPost> extract() {
+        List<BlogPost> blogPostList = new ArrayList<>();
 
-        return extract(doc, url);
+        List<String> blogUrl = jekyllSitemapClient.extractLocs();
+
+        blogUrl.forEach(url -> {
+            Document doc = null;
+            try {
+                doc = Jsoup.connect(url)
+                        .userAgent("Mozilla/5.0")
+                        .timeout(10000)
+                        .get();
+            } catch (IOException e) {
+                log.error("블로그 글을 가져오지 못하였습니다 URL 정보를 확인해 주세요.", e);
+                throw new BlogPostBatchDomainException("블로그 글을 가져오지 못하였습니다 URL 정보를 확인해 주세요.");
+            }
+            blogPostList.add(extract(doc, url));
+        });
+
+        return blogPostList;
     }
 
     private BlogPost extract(Document doc, String sourcePath) {

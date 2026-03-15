@@ -14,9 +14,6 @@ spring:
     job:
       enabled: false
 
-mybatis:
-  configuration:
-    map-underscore-to-camel-case: true
 
 blog:
   sitemap-url: https://angrypig123.github.io/my-sitemap.xml

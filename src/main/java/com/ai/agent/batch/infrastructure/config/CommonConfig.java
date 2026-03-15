@@ -1,4 +1,4 @@
-package com.ai.agent.batch.infra.config;
+package com.ai.agent.batch.infrastructure.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.context.annotation.Bean;
