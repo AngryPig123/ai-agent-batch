@@ -26,17 +26,18 @@ public class BlogCatalogSyncService implements SyncBlogCatalogUseCase {
 
     @Override
     public void syncAll() {
+
         List<String> blogUrls = blogSourceClient.extractLocs();
 
         for (String blogUrl : blogUrls) {
             BlogPostSnapshot snapshot = blogPostParser.extract(blogUrl);
-
             blogPostRepository.findBySourcePath(snapshot.getSourcePath())
                     .ifPresentOrElse(
                             existing -> updateIfNeeded(existing, snapshot),
                             () -> saveNew(snapshot)
                     );
         }
+
     }
 
     private void saveNew(BlogPostSnapshot snapshot) {
