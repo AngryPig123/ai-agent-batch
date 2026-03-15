@@ -3,6 +3,7 @@ package com.ai.agent.batch.domain.model;
 import com.ai.agent.batch.common.domain.model.AggregateRoot;
 
 import java.time.Instant;
+import java.util.Objects;
 
 public class BlogPost extends AggregateRoot<BlogPostId> {
 
@@ -11,10 +12,27 @@ public class BlogPost extends AggregateRoot<BlogPostId> {
     private String sourcePath;
     private String content;
     private String tagsJson;
-    private String contentHash;
     private Instant updated;
     private final Instant createdAt;
-    private final Instant updatedAt;
+    private Instant updatedAt;
+
+    public boolean needsUpdate(Instant updated) {
+        return !Objects.equals(this.updated, updated);
+    }
+
+    public void updateFrom(
+            String title,
+            String description,
+            String content,
+            Instant updated,
+            Instant now
+    ) {
+        this.title = title;
+        this.description = description;
+        this.content = content;
+        this.updated = updated;
+        this.updatedAt = now;
+    }
 
     private BlogPost(Builder builder) {
         super.setId(builder.blogPostId);
@@ -23,7 +41,6 @@ public class BlogPost extends AggregateRoot<BlogPostId> {
         sourcePath = builder.sourcePath;
         content = builder.content;
         tagsJson = builder.tagsJson;
-        contentHash = builder.contentHash;
         updated = builder.updated;
         createdAt = builder.createdAt;
         updatedAt = builder.updatedAt;
@@ -49,10 +66,6 @@ public class BlogPost extends AggregateRoot<BlogPostId> {
         return tagsJson;
     }
 
-    public String getContentHash() {
-        return contentHash;
-    }
-
     public Instant getUpdated() {
         return updated;
     }
@@ -72,7 +85,6 @@ public class BlogPost extends AggregateRoot<BlogPostId> {
         private String sourcePath;
         private String content;
         private String tagsJson;
-        private String contentHash;
         private Instant updated;
         private final Instant createdAt;
         private final Instant updatedAt;
@@ -116,10 +128,6 @@ public class BlogPost extends AggregateRoot<BlogPostId> {
             return this;
         }
 
-        public Builder contentHash(String val) {
-            contentHash = val;
-            return this;
-        }
 
         public Builder updated(Instant val) {
             updated = val;
@@ -139,7 +147,6 @@ public class BlogPost extends AggregateRoot<BlogPostId> {
                 ", sourcePath='" + sourcePath + '\'' +
                 ", content='" + content + '\'' +
                 ", tagsJson='" + tagsJson + '\'' +
-                ", contentHash='" + contentHash + '\'' +
                 ", updated=" + updated +
                 ", createdAt=" + createdAt +
                 ", updatedAt=" + updatedAt +

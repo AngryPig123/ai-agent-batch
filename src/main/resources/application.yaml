@@ -8,12 +8,23 @@ spring:
     password: apppass
     driver-class-name: org.postgresql.Driver
 
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+        show_sql: true
+        jdbc:
+          time_zone: UTC
+    defer-datasource-initialization: true
+
   batch:
     jdbc:
       initialize-schema: always
     job:
       enabled: false
-
 
 blog:
   sitemap-url: https://angrypig123.github.io/my-sitemap.xml

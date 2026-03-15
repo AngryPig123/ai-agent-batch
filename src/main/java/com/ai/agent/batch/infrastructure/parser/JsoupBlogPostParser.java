@@ -1,9 +1,8 @@
-package com.ai.agent.batch.infrastructure.crawler;
+package com.ai.agent.batch.infrastructure.parser;
 
+import com.ai.agent.batch.application.model.BlogPostSnapshot;
+import com.ai.agent.batch.application.port.out.BlogPostParser;
 import com.ai.agent.batch.domain.exception.BlogPostBatchDomainException;
-import com.ai.agent.batch.domain.model.BlogPost;
-import com.ai.agent.batch.domain.model.BlogPostId;
-import com.ai.agent.batch.application.port.out.ParserService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -25,20 +24,15 @@ import java.util.*;
 @Slf4j
 @RequiredArgsConstructor
 @Component("jsoupBlogPostParser")
-public class JsoupBlogPostParser implements ParserService<BlogPost> {
+public class JsoupBlogPostParser implements BlogPostParser {
 
     private final ObjectMapper objectMapper;
-    private final JekyllSitemapClient jekyllSitemapClient;
 
-    public List<BlogPost> extract() {
-        List<BlogPost> blogPostList = new ArrayList<>();
+    public BlogPostSnapshot extract(String blogUrl) {
 
-        List<String> blogUrl = jekyllSitemapClient.extractLocs();
-
-        blogUrl.forEach(url -> {
             Document doc = null;
             try {
-                doc = Jsoup.connect(url)
+                doc = Jsoup.connect(blogUrl)
                         .userAgent("Mozilla/5.0")
                         .timeout(10000)
                         .get();
@@ -46,23 +40,18 @@ public class JsoupBlogPostParser implements ParserService<BlogPost> {
                 log.error("블로그 글을 가져오지 못하였습니다 URL 정보를 확인해 주세요.", e);
                 throw new BlogPostBatchDomainException("블로그 글을 가져오지 못하였습니다 URL 정보를 확인해 주세요.");
             }
-            blogPostList.add(extract(doc, url));
-        });
 
-        return blogPostList;
+        return extract(doc, blogUrl);
     }
 
-    private BlogPost extract(Document doc, String sourcePath) {
+    private BlogPostSnapshot extract(Document doc, String sourcePath) {
         String title = extractTitle(doc);
         String description = extractDescription(doc);
         String content = extractContent(doc);
         Instant updated = extractUpdated(doc);
         List<String> tags = extractTags(doc);
 
-        Instant now = Instant.now();
-
-        return BlogPost.Builder.builder(now, now)
-                .id(new BlogPostId(UUID.randomUUID()))
+        return BlogPostSnapshot.builder()
                 .title(title)
                 .description(description)
                 .sourcePath(sourcePath)

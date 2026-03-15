@@ -1,5 +1,6 @@
-package com.ai.agent.batch.infrastructure.crawler;
+package com.ai.agent.batch.infrastructure.client;
 
+import com.ai.agent.batch.application.port.out.BlogSourceClient;
 import com.ai.agent.batch.domain.exception.BlogPostBatchDomainException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -20,7 +21,7 @@ import java.util.List;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class JekyllSitemapClient {
+public class JekyllSitemapClient implements BlogSourceClient {
 
     @Value("${blog.sitemap-url}")
     private String BLOG_SITEMAP_URL;

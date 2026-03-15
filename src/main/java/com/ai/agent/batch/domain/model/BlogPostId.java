@@ -4,8 +4,8 @@ import com.ai.agent.batch.common.domain.model.BaseId;
 
 import java.util.UUID;
 
-public class BlogPostId extends BaseId<UUID> {
-    public BlogPostId(UUID value) {
+public class BlogPostId extends BaseId<Long> {
+    public BlogPostId(Long value) {
         super(value);
     }
 }
