@@ -57,7 +57,7 @@ public class BlogCatalogSyncService implements SyncBlogCatalogUseCase {
                 Objects.isNull(snapshot.getUpdated()) ? null : snapshot.getUpdated(),
                 Instant.now()
         );
-        blogPostRepository.save(existing);
+        blogPostRepository.update(existing);
     }
 
 }

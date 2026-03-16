@@ -2,7 +2,7 @@ drop table blog_post;
 
 CREATE TABLE IF NOT EXISTS blog_post (
                                          id BIGSERIAL PRIMARY KEY,
-                                         title VARCHAR(255) NOT NULL,
+                                         title TEXT NOT NULL,
                                          description TEXT,
                                          source_path TEXT NOT NULL UNIQUE,
                                          content TEXT NOT NULL,
@@ -12,4 +12,8 @@ CREATE TABLE IF NOT EXISTS blog_post (
                                          updated_at TIMESTAMP NOT NULL DEFAULT NOW()
 );
 
+select * from blog_post where updated is not null;
+
 select * from blog_post;
+
+

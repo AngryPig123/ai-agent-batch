@@ -12,4 +12,6 @@ public interface BlogPostRepository {
 
     BlogPost save(BlogPost blogPost);
 
+    BlogPost update(BlogPost blogPost);
+
 }

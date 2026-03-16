@@ -35,7 +35,7 @@ public class BlogPostJpaEntity {
     @Column(name = "tags_json", nullable = false)
     private String tagsJson;
 
-    @Column(name = "updated", nullable = false)
+    @Column(name = "updated")
     private Instant updated;
 
     @Column(name = "created_at", nullable = false)
@@ -54,6 +54,15 @@ public class BlogPostJpaEntity {
         this.updated = updated;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+    }
+
+    public void update(String title, String description, String content, String tagsJson, Instant updated) {
+        this.title = title;
+        this.description = description;
+        this.content = content;
+        this.tagsJson = tagsJson;
+        this.updated = updated;
+        this.updatedAt = Instant.now();
     }
 
 }

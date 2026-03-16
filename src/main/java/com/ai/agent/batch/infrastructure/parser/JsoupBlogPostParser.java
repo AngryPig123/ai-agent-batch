@@ -30,24 +30,31 @@ public class JsoupBlogPostParser implements BlogPostParser {
 
     public BlogPostSnapshot extract(String blogUrl) {
 
-            Document doc = null;
-            try {
-                doc = Jsoup.connect(blogUrl)
-                        .userAgent("Mozilla/5.0")
-                        .timeout(10000)
-                        .get();
-            } catch (IOException e) {
-                log.error("블로그 글을 가져오지 못하였습니다 URL 정보를 확인해 주세요.", e);
-                throw new BlogPostBatchDomainException("블로그 글을 가져오지 못하였습니다 URL 정보를 확인해 주세요.");
-            }
+        Document doc = null;
+        try {
+            doc = Jsoup.connect(blogUrl)
+                    .userAgent("Mozilla/5.0")
+                    .timeout(10000)
+                    .get();
+        } catch (IOException e) {
+            log.error("블로그 글을 가져오지 못하였습니다 URL 정보를 확인해 주세요.", e);
+            throw new BlogPostBatchDomainException("블로그 글을 가져오지 못하였습니다 URL 정보를 확인해 주세요.");
+        }
 
         return extract(doc, blogUrl);
+    }
+
+    public String extractHtml(Document doc) {
+        Element contentRoot = doc.selectFirst("div.post.pl-1.pr-1.pl-sm-2.pr-sm-2.pl-md-4.pr-md-4");
+        if (contentRoot == null) return "";
+        contentRoot.select("script, style, nav, footer, .toc, .sidebar, .post-tail-wrapper").remove();
+        return contentRoot.html();
     }
 
     private BlogPostSnapshot extract(Document doc, String sourcePath) {
         String title = extractTitle(doc);
         String description = extractDescription(doc);
-        String content = extractContent(doc);
+        String content = normalize(extractHtml(doc));
         Instant updated = extractUpdated(doc);
         List<String> tags = extractTags(doc);
 
@@ -84,30 +91,12 @@ public class JsoupBlogPostParser implements BlogPostParser {
             return metaDescription;
         }
 
-        String content = extractContent(doc);
+        String content = extractHtml(doc);
         if (content.isBlank()) {
             return null;
         }
 
         return summarize(content, 200);
-    }
-
-    private String extractContent(Document doc) {
-        Element contentRoot = firstNonNull(
-                doc.selectFirst("article .post-content"),
-                doc.selectFirst("article"),
-                doc.selectFirst("main"),
-                doc.body()
-        );
-
-        if (contentRoot == null) {
-            return "";
-        }
-
-        // 불필요한 영역 제거
-        contentRoot.select("script, style, nav, footer, .toc, .sidebar, .post-tail-wrapper").remove();
-
-        return normalize(contentRoot.text());
     }
 
     private List<String> extractTags(Document doc) {
@@ -203,19 +192,6 @@ public class JsoupBlogPostParser implements BlogPostParser {
         return value.isBlank() ? null : value;
     }
 
-    @SafeVarargs
-    private <T> T firstNonNull(T... values) {
-        if (values == null) {
-            return null;
-        }
-        for (T value : values) {
-            if (value != null) {
-                return value;
-            }
-        }
-        return null;
-    }
-
     private String firstNonBlank(String... values) {
         if (values == null) {
             return null;
@@ -231,4 +207,5 @@ public class JsoupBlogPostParser implements BlogPostParser {
     private String normalize(String s) {
         return s == null ? "" : s.replace('\u00A0', ' ').trim().replaceAll("\\s+", " ");
     }
+
 }
