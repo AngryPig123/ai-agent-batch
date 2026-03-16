@@ -1,6 +1,6 @@
 package com.ai.agent.batch.infrastructure.parser;
 
-import com.ai.agent.batch.application.model.BlogPostSnapshot;
+import com.ai.agent.batch.application.dto.BlogPostSnapshot;
 import com.ai.agent.batch.application.port.out.BlogPostParser;
 import com.ai.agent.batch.domain.exception.BlogPostBatchDomainException;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -10,7 +10,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
-import org.jsoup.select.Elements;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -19,7 +18,8 @@ import java.security.MessageDigest;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.*;
+import java.util.List;
+import java.util.Locale;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -48,15 +48,15 @@ public class JsoupBlogPostParser implements BlogPostParser {
         Element contentRoot = doc.selectFirst("div.post.pl-1.pr-1.pl-sm-2.pr-sm-2.pl-md-4.pr-md-4");
         if (contentRoot == null) return "";
         contentRoot.select("script, style, nav, footer, .toc, .sidebar, .post-tail-wrapper").remove();
-        return contentRoot.html();
+        return normalize(contentRoot.html());
     }
 
     private BlogPostSnapshot extract(Document doc, String sourcePath) {
+        List<String> tags = extractTags(doc);
         String title = extractTitle(doc);
         String description = extractDescription(doc);
-        String content = normalize(extractHtml(doc));
+        String content = extractHtml(doc);
         Instant updated = extractUpdated(doc);
-        List<String> tags = extractTags(doc);
 
         return BlogPostSnapshot.builder()
                 .title(title)
@@ -64,7 +64,6 @@ public class JsoupBlogPostParser implements BlogPostParser {
                 .sourcePath(sourcePath)
                 .content(content)
                 .tagsJson(toJson(tags))
-                .contentHash(sha256(content))
                 .updated(updated)
                 .build();
     }
@@ -100,28 +99,12 @@ public class JsoupBlogPostParser implements BlogPostParser {
     }
 
     private List<String> extractTags(Document doc) {
-        Set<String> result = new LinkedHashSet<>();
-
-        Elements candidates = doc.select("a[href*='/tags/'], a[href*='tags']");
-        for (Element a : candidates) {
-            String text = normalize(a.text());
-            if (!text.isBlank()) {
-                result.add(text);
-            }
-        }
-
-        if (result.isEmpty()) {
-            Elements links = doc.select("article a, main a");
-            for (Element a : links) {
-                String href = a.attr("href");
-                String text = normalize(a.text());
-                if (!text.isBlank() && !href.isBlank() && href.contains("/tags/")) {
-                    result.add(text);
-                }
-            }
-        }
-
-        return new ArrayList<>(result);
+        List<String> tags = doc.select("div.post-tags a.post-tag.no-text-decoration")
+                .stream()
+                .map(Element::text)
+                .toList();
+        log.info("tags = {}", tags);
+        return tags;
     }
 
     private Instant extractUpdated(Document doc) {

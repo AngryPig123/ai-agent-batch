@@ -27,12 +27,10 @@ public class BlogPostJpaEntity {
     @Column(name = "source_path", nullable = false, unique = true, length = 500)
     private String sourcePath;
 
-    @Lob
-    @Column(name = "content", nullable = false)
+    @Column(name = "content", nullable = false, columnDefinition = "TEXT")
     private String content;
 
-    @Lob
-    @Column(name = "tags_json", nullable = false)
+    @Column(name = "tags_json", nullable = false, columnDefinition = "TEXT")
     private String tagsJson;
 
     @Column(name = "updated")

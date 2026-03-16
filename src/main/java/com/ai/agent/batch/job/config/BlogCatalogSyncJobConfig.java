@@ -1,6 +1,6 @@
 package com.ai.agent.batch.job.config;
 
-import com.ai.agent.batch.application.service.SyncBlogCatalogUseCase;
+import com.ai.agent.batch.application.usecase.SyncBlogCatalogUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.batch.core.Job;
 import org.springframework.batch.core.Step;

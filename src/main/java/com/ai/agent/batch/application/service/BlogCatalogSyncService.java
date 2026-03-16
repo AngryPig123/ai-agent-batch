@@ -1,9 +1,10 @@
 package com.ai.agent.batch.application.service;
 
-import com.ai.agent.batch.application.model.BlogPostSnapshot;
+import com.ai.agent.batch.application.dto.BlogPostSnapshot;
 import com.ai.agent.batch.application.port.out.BlogPostParser;
 import com.ai.agent.batch.application.port.out.BlogPostRepository;
 import com.ai.agent.batch.application.port.out.BlogSourceClient;
+import com.ai.agent.batch.application.usecase.SyncBlogCatalogUseCase;
 import com.ai.agent.batch.domain.model.BlogPost;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 import static com.ai.agent.batch.infrastructure.persistence.mapper.BlogPostPersistenceMapper.toEntity;
@@ -23,6 +24,13 @@ import static com.ai.agent.batch.infrastructure.persistence.mapper.BlogPostPersi
 public class JpaBlogPostRepository implements BlogPostRepository {
 
     private final BlogPostJpaRepository blogPostJpaRepository;
+
+    @Override
+    public List<BlogPost> findAll() {
+        return blogPostJpaRepository.findAll().stream()
+                .map(BlogPostPersistenceMapper::toEntity)
+                .toList();
+    }
 
     @Override
     public Optional<BlogPost> findBySourcePath(String sourcePath) {

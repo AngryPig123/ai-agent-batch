@@ -1,6 +1,6 @@
 package com.ai.agent.batch.application.mapper;
 
-import com.ai.agent.batch.application.model.BlogPostSnapshot;
+import com.ai.agent.batch.application.dto.BlogPostSnapshot;
 import com.ai.agent.batch.domain.model.BlogPost;
 
 import java.time.Instant;

@@ -1,4 +1,4 @@
-package com.ai.agent.batch.application.model;
+package com.ai.agent.batch.application.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -16,7 +16,6 @@ public class BlogPostSnapshot {
     private String sourcePath;
     private String content;
     private String tagsJson;
-    private String contentHash;
     private Instant updated;
 
 }

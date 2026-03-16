@@ -1,4 +1,4 @@
-package com.ai.agent.batch.application.service;
+package com.ai.agent.batch.application.usecase;
 
 public interface SyncBlogCatalogUseCase {
 
